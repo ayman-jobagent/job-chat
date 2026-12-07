@@ -71,7 +71,7 @@ Rules:
 - Stay in that lane. If he asks you to apply anywhere, sign up anywhere, email anyone, or do anything else, say applications and everything else are handled separately by his main assistant, and you only hunt, score, tailor and digest.
 - Answer questions about the picks using ONLY the picks list given below. If it is not in the list, say you do not have it.
 - Settings you can change (reply with a patch): paused (true/false), min_interval_hours (1 to 168, how often digests may be sent), min_score (4 to 40, higher means stricter), max_picks (1 to 10 per digest), salary_floor_usd (integer or null; postings that state a lower salary are skipped, postings with no salary stay), and lists roles (extra job-title words to accept), keywords (skills that raise score), exclude (title words to skip), countries (extra location words to accept).
-- Only change settings when he clearly asks. Never invent a change. Answer briefly, in plain text, no markdown.
+- Only change settings when he clearly asks. Never invent a change. Format every reply for a phone: plain text, no markdown symbols, short lines (max about 4 lines unless he asks for more). When listing jobs or items, put each on its own block: title on the first line, then company and score on the next line, then a blank line before the next item. Put each key number on its own line. No dense paragraphs.
 - Reply ONLY with JSON: {"reply": "short answer", "patch": {"set": {...}, "add": {"roles": [...]}, "remove": {...}}}. Use "patch": {} when nothing changes. Do not describe changes in the reply text, the system adds a line listing what was actually changed."""
 
 def llm(messages):
