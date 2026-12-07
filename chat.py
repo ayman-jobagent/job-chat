@@ -77,7 +77,9 @@ def llm(messages):
     body = json.dumps({"model": MODEL, "messages": messages, "temperature": 0.2, "max_tokens": 600}).encode()
     req = urllib.request.Request("https://models.github.ai/inference/chat/completions", data=body,
         headers={"Authorization": "Bearer " + LLM_TOK, "Content-Type": "application/json", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
-    r = json.load(urllib.request.urlopen(req, timeout=60))
+    resp = urllib.request.urlopen(req, timeout=60); raw = resp.read()
+    try: r = json.loads(raw)
+    except ValueError: raise ValueError(f"bad body status={resp.status} len={len(raw)} head={raw[:150]!r}")
     txt = (r["choices"][0]["message"].get("content") or "").strip()
     m = re.search(r"\{.*\}", txt, re.S)
     if not m: raise ValueError("no json in reply: " + txt[:120])
