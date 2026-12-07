@@ -74,12 +74,14 @@ Rules:
 - Reply ONLY with JSON: {"reply": "short answer", "patch": {"set": {...}, "add": {"roles": [...]}, "remove": {...}}}. Use "patch": {} when nothing changes. Do not describe changes in the reply text, the system adds a line listing what was actually changed."""
 
 def llm(messages):
-    body = json.dumps({"model": MODEL, "messages": messages, "temperature": 0.2, "max_tokens": 600,
-                       "response_format": {"type": "json_object"}}).encode()
+    body = json.dumps({"model": MODEL, "messages": messages, "temperature": 0.2, "max_tokens": 600}).encode()
     req = urllib.request.Request("https://models.github.ai/inference/chat/completions", data=body,
-        headers={"Authorization": "Bearer " + LLM_TOK, "Content-Type": "application/json", "Accept": "application/vnd.github+json"})
+        headers={"Authorization": "Bearer " + LLM_TOK, "Content-Type": "application/json", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
     r = json.load(urllib.request.urlopen(req, timeout=60))
-    return json.loads(r["choices"][0]["message"]["content"])
+    txt = (r["choices"][0]["message"].get("content") or "").strip()
+    m = re.search(r"\{.*\}", txt, re.S)
+    if not m: raise ValueError("no json in reply: " + txt[:120])
+    return json.loads(m.group(0))
 
 APPLY = re.compile(r"\b(apply|applying|submit (my )?(cv|application)|sign ?up|register me|email (them|the)|send (my )?(cv|application) to)\b", re.I)
 APPLY_REPLY = "Applications are handled separately by your main assistant, not by me. I only hunt, score, tailor CVs and send the digest. Want me to change what I look for?"
@@ -127,7 +129,7 @@ def selftest():
         out = llm([{"role": "system", "content": 'Reply only with JSON {"reply":"pong"}'}, {"role": "user", "content": "ping"}])
         print("llm ok:", out.get("reply"))
     except urllib.error.HTTPError as e: print("llm http error", e.code, e.read()[:300])
-    except Exception as e: print("llm error", type(e).__name__, str(e)[:200])
+    except Exception as e: print("llm error", type(e).__name__, str(e)[:300])
     print("tg ok:", tg("getMe")["ok"])
 
 def main():
