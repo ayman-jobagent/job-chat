@@ -1,6 +1,6 @@
 """Two-way Telegram front end for the job-digest agent.
 Polls Telegram, answers only the owner's chat, keeps settings in the private repo's config.json.
-Stays in its lane: job hunting, scoring, digests. Never applies anywhere."""
+Stays in its lane: job hunting, scoring, CV tailoring, digests. Never applies anywhere."""
 import base64, json, os, re, sys, time, urllib.request, urllib.parse, urllib.error, datetime
 
 TOK = os.environ["TELEGRAM_TOKEN"]; OWNER = str(os.environ["OWNER_CHAT_ID"])
@@ -66,9 +66,9 @@ def apply_patch(cfg, patch):
                 if op == "remove" and x in cur: cur.remove(x); ch.append(f"{k}: removed '{x}'")
     return new, ch
 
-SYSTEM = """You are the chat side of Ayman's personal job-hunting bot. Your whole job: remote job hunting for him, scoring postings against his profile, and sending the Telegram digest. He is a CRM / Salesforce / customer operations / real-estate operations professional in Dubai looking for remote roles.
+SYSTEM = """You are the chat side of Ayman's personal job-hunting bot. Your whole job: remote job hunting for him, scoring postings against his profile, tailoring his CV per posting, and sending the Telegram digest. He is a CRM / Salesforce / customer operations / real-estate operations professional in Dubai looking for remote roles.
 Rules:
-- Stay in that lane. If he asks you to apply anywhere, sign up anywhere, email anyone, or do anything else, say applications and everything else are handled separately by his main assistant, and you only hunt, score and digest. You never create or edit CVs; his original CV files stay untouched.
+- Stay in that lane. If he asks you to apply anywhere, sign up anywhere, email anyone, or do anything else, say applications and everything else are handled separately by his main assistant, and you only hunt, score, tailor and digest.
 - Answer questions about the picks using ONLY the picks list given below. If it is not in the list, say you do not have it.
 - Settings you can change (reply with a patch): paused (true/false), min_interval_hours (1 to 168, how often digests may be sent), min_score (4 to 40, higher means stricter), max_picks (1 to 10 per digest), salary_floor_usd (integer or null; postings that state a lower salary are skipped, postings with no salary stay), and lists roles (extra job-title words to accept), keywords (skills that raise score), exclude (title words to skip), countries (extra location words to accept).
 - Only change settings when he clearly asks. Never invent a change. Answer briefly, in plain text, no markdown.
@@ -88,8 +88,8 @@ def llm(messages):
     return json.loads(m.group(0))
 
 APPLY = re.compile(r"\b(apply|applying|submit (my )?(cv|application)|sign ?up|register me|email (them|the)|send (my )?(cv|application) to)\b", re.I)
-APPLY_REPLY = "Applications are handled separately by your main assistant, not by me. I only hunt, score and send the digest. Want me to change what I look for?"
-HELP = ("I find fresh remote jobs, score them and send the digest here. You can ask about the picks "
+APPLY_REPLY = "Applications are handled separately by your main assistant, not by me. I only hunt, score, tailor CVs and send the digest. Want me to change what I look for?"
+HELP = ("I find fresh remote jobs, score them, tailor your CV and send the digest here. You can ask about the picks "
         "(\"what was the best one today?\") or change me in plain English: \"pause digests\", \"only 2 digests a day\", "
         "\"add RevOps roles\", \"skip anything with senior in the title\", \"salary floor 4000\", \"allow Egypt\". "
         "\"settings\" shows what I have now. Applications are handled separately by your main assistant.")
