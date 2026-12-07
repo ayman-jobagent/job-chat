@@ -121,6 +121,15 @@ def handle(text):
     write("chat_history.json", hist[-10:], hsha, "chat: history")
     return reply or "Done."
 
+def selftest():
+    cfg, _ = read("config.json", None); print("priv read ok:", cfg is not None)
+    try:
+        out = llm([{"role": "system", "content": 'Reply only with JSON {"reply":"pong"}'}, {"role": "user", "content": "ping"}])
+        print("llm ok:", out.get("reply"))
+    except urllib.error.HTTPError as e: print("llm http error", e.code, e.read()[:300])
+    except Exception as e: print("llm error", type(e).__name__, str(e)[:200])
+    print("tg ok:", tg("getMe")["ok"])
+
 def main():
     end = time.time() + RUN_SECONDS; offset = None
     while time.time() < end:
@@ -142,4 +151,5 @@ def main():
         try: tg("getUpdates", offset=offset, timeout=0)
         except Exception: pass
 
-main()
+if os.environ.get("SELFTEST"): selftest()
+else: main()
