@@ -5,7 +5,7 @@ import base64, json, os, re, sys, time, urllib.request, urllib.parse, urllib.err
 
 TOK = os.environ["TELEGRAM_TOKEN"]; OWNER = str(os.environ["OWNER_CHAT_ID"])
 PRIV = os.environ["PRIV_REPO"]; PTOK = os.environ["PRIV_TOKEN"]
-LLM_TOK = os.environ.get("LLM_API_KEY", ""); MODEL = os.environ.get("LLM_MODEL") or "llama-3.3-70b-versatile"
+LLM_TOK = os.environ.get("LLM_API_KEY", ""); MODEL = os.environ.get("LLM_MODEL") or "openai/gpt-oss-120b"
 LLM_URL = os.environ.get("LLM_URL") or "https://api.groq.com/openai/v1/chat/completions"
 RUN_SECONDS = int(os.environ.get("RUN_SECONDS", "270"))
 TG = "https://api.telegram.org/bot" + TOK + "/"
@@ -76,7 +76,7 @@ Rules:
 
 def llm(messages):
     if not LLM_TOK: raise RuntimeError("no LLM key configured")
-    body = json.dumps({"model": MODEL, "messages": messages, "temperature": 0.2, "max_tokens": 600}).encode()
+    body = json.dumps({"model": MODEL, "messages": messages, "temperature": 0.2, "max_completion_tokens": 1500, "reasoning_effort": "low"}).encode()
     req = urllib.request.Request(LLM_URL, data=body,
         headers={"Authorization": "Bearer " + LLM_TOK, "Content-Type": "application/json", "User-Agent": "job-chat/1.0"})
     resp = urllib.request.urlopen(req, timeout=60); raw = resp.read()
