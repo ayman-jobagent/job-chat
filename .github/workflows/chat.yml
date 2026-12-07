@@ -1,17 +1,22 @@
 name: chat
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
+    inputs:
+      selftest:
+        description: "dry run only"
+        default: "false"
 permissions:
   contents: read
+  actions: write
 concurrency:
   group: chat
   cancel-in-progress: false
 jobs:
   poll:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - run: python chat.py
@@ -20,5 +25,11 @@ jobs:
           OWNER_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PRIV_TOKEN: ${{ secrets.PRIV_TOKEN }}
           PRIV_REPO: ayman-jobagent/job-digest-agent
-          SELFTEST: ${{ github.event_name == 'workflow_dispatch' && 'yes' || '' }}
+          SELFTEST: ${{ github.event_name == 'workflow_dispatch' && inputs.selftest == 'true' && 'yes' || '' }}
+          RUN_SECONDS: ${{ github.event_name == 'workflow_dispatch' && inputs.selftest == 'true' && '20' || '20400' }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      - name: chain next listener
+        if: ${{ always() && github.event_name != 'workflow_dispatch' || always() && inputs.selftest != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run chat.yml --repo "$GITHUB_REPOSITORY" -f selftest=false
