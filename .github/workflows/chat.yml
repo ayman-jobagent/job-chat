@@ -1,0 +1,25 @@
+name: chat
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  models: read
+concurrency:
+  group: chat
+  cancel-in-progress: false
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python chat.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          OWNER_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PRIV_TOKEN: ${{ secrets.PRIV_TOKEN }}
+          PRIV_REPO: ayman-jobagent/job-digest-agent
+          SELFTEST: ${{ github.event_name == 'workflow_dispatch' && 'yes' || '' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
