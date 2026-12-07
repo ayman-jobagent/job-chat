@@ -135,6 +135,9 @@ def selftest():
     except urllib.error.HTTPError as e: print("llm http error", e.code, e.read()[:300])
     except Exception as e: print("llm error", type(e).__name__, str(e)[:300])
     print("tg ok:", tg("getMe")["ok"])
+    for q in ("how many picks do I get per digest?", "apply to the Canonical job for me"):
+        try: print("Q:", q, "-> A:", handle(q))
+        except Exception as e: print("handle error", type(e).__name__, str(e)[:300])
 
 def main():
     end = time.time() + RUN_SECONDS; offset = None
